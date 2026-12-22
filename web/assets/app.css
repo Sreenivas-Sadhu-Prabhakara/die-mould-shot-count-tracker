@@ -41,6 +41,18 @@ button:focus-visible, a:focus-visible, .tablewrap:focus-visible { outline:2px so
 .chip { display:inline-block; font-size:.75rem; font-weight:600; padding:2px 8px; border-radius:6px; border:1px solid currentColor; white-space:nowrap; }
 .chip.red { color:var(--bad); } .chip.amber { color:var(--warn); } .chip.green { color:var(--ok); } .chip.off { color:var(--ink-3); }
 
+/* On a phone a row becomes a block: scrolled sideways, a cut-off 7,333 reads as 7,3. */
+@media screen and (max-width:640px) {
+  .breakdown.wide, .wide tbody { display:block; min-width:0; }
+  .wide thead { display:none; }
+  .wide tr { display:block; padding:10px 0; border-bottom:1px solid var(--line-2); }
+  .breakdown.wide tr > td { display:block; border:0; padding:3px 0; text-align:left; white-space:normal; }
+  .breakdown.wide tr > td:empty { display:none; }
+  .breakdown.wide td.acts { text-align:left !important; }
+  .wide td[data-label]::before { content:attr(data-label); font-family:var(--sans); font-size:.8rem; color:var(--ink-3); }
+  .wide .tbtn { margin:4px 4px 0 0; padding:8px 12px; }
+}
+
 :root[data-theme=light] { color-scheme:light; } /* or the date picker's icon vanishes when the theme is switched by hand */
 :root[data-theme=dark] { color-scheme:dark; }
 

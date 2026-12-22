@@ -431,3 +431,54 @@ func TestDamagedRegisterIsRefused(t *testing.T) {
 		}
 	}
 }
+
+// A run on the machine a tool is kept at confirms the place on that day, and no
+// longer than any other sighting does.
+func TestAToolKeptAtItsMachineGoesStaleToo(t *testing.T) {
+	s := newShop(t)
+	m := s.add(KindTool, 0, "2026-01-01T18:00", mould(fields{"location": "IMM-1"}))
+	s.add(KindRun, m, "2026-12-01T18:00", shots("10"))
+	if v := s.view(m); v.LocationBad != "" {
+		t.Fatalf("seen there three weeks ago: %q", v.LocationBad)
+	}
+	s = newShop(t)
+	m = s.add(KindTool, 0, "2026-01-01T18:00", mould(fields{"location": "IMM-1"}))
+	s.add(KindRun, m, "2026-09-01T18:00", shots("10"))
+	if v := s.view(m); !strings.Contains(v.LocationBad, "112 days") {
+		t.Fatalf("nobody has seen it since 1 September: %q", v.LocationBad)
+	}
+}
+
+// Shots worked out from parts keep the cavities they were divided by. Changing
+// the cavities later must say so, or half the shots can go missing unnoticed.
+func TestChangedCavitiesPointAtTheRunsTheyLeaveWrong(t *testing.T) {
+	s := newShop(t)
+	m := s.add(KindTool, 0, "2026-12-01T08:00", mould(fields{"cavities": "8"}))
+	fix := Input{Kind: KindTool, Replace: m, Reason: "it has 4", At: "2026-12-01T08:00", Fields: mould(nil)}
+	if _, _, err := s.l.Add(Input{Kind: KindTool, Replace: m, Reason: "it has 4", By: "Asha", At: fix.At, Fields: fix.Fields}, now); err != nil {
+		t.Fatalf("no run depends on it yet: %v", err)
+	}
+	s.add(KindRun, m, "2026-12-02T18:00", fields{"machine": "IMM-1", "basis": "parts", "quantity": "80000"})
+	var confirm NeedsConfirm
+	if _, err := s.try(fix); !errors.As(err, &confirm) || !strings.Contains(confirm.Msg, "1 run ") {
+		t.Fatalf("10,000 shots stand where 20,000 were made, and nothing is said: %v", err)
+	}
+}
+
+// A plan's "shots since" is what the user says was true at its start. A run
+// from before that, typed later, is not in the figure unless the user puts it in.
+func TestARunBeforeAPlansFigureIsQuestioned(t *testing.T) {
+	s := newShop(t)
+	m := s.add(KindTool, 0, "2026-12-01T08:00", mould(nil))
+	p := s.add(KindPlan, m, "2026-12-10T08:00", fields{"title": "Clean vents", "interval": "5000", "since": "3000"})
+	run := Input{Kind: KindRun, Tool: m, At: "2026-12-08T18:00", Fields: shots("4000")}
+	var confirm NeedsConfirm
+	if _, err := s.try(run); !errors.As(err, &confirm) || !strings.Contains(confirm.Msg, "Clean vents") {
+		t.Fatalf("4,000 shots left out of the plan, and nothing is said: %v", err)
+	}
+	// Once the job has been done after that, the old figure no longer matters.
+	s.add(KindWork, m, "2026-12-11T08:00", fields{"plan": itoa(p), "what": "Cleaned"})
+	if _, err := s.try(run); err != nil {
+		t.Fatal(err)
+	}
+}

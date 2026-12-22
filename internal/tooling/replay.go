@@ -403,13 +403,12 @@ func percent(part, whole int64) int64 { return part * 100 / whole }
 
 // locate says when the recorded place should not be trusted.
 func (v *View) locate(now time.Time) {
-	at, _ := parseStamp(v.LocatedAt)
-	days := int(now.Sub(at).Hours() / 24)
+	seen, _ := parseStamp(max(v.LocatedAt, v.LastRun)) // a run on the machine it is kept at confirms the place
+	days := int(now.Sub(seen).Hours() / 24)
 	switch {
 	case v.Retired != "":
 	case v.LastRun > v.LocatedAt && !strings.EqualFold(v.Location, v.LastMachine):
 		v.LocationBad = fmt.Sprintf("Ran on %s on %s, after this place was recorded. Check where it is now", v.LastMachine, showStamp(v.LastRun))
-	case v.LastRun > v.LocatedAt:
 	case days > StaleDays:
 		v.LocationBad = fmt.Sprintf("Nobody has confirmed this for %d days", days)
 	}
@@ -630,6 +629,43 @@ func (e Entry) checkAgainst(v View) error {
 		}
 	}
 	return nil
+}
+
+// leavesWrong names the figures an entry does not reach, though the user may
+// well expect it to.
+func leavesWrong(e Entry, before map[int]Entry, after View) []string {
+	num := func(n int64) string { return FormatCount(n, after.Reg.Currency) }
+	var msgs []string
+	switch e.Kind {
+	case KindTool:
+		runs := 0
+		for _, other := range before {
+			if other.Kind == KindRun && !other.Void && other.Run.Parts > 0 {
+				runs++
+			}
+		}
+		if was := before[e.ID].Reg; runs > 0 && was.Cavities != e.Reg.Cavities {
+			which := "1 run was"
+			if runs > 1 {
+				which = fmt.Sprintf("%d runs were", runs)
+			}
+			msgs = append(msgs, fmt.Sprintf("%s counted in parts and divided by the cavities entered then. Changing this tool from %d to %d cavities does not work out their shots again: correct each of those runs under History, or the shot count stays wrong", which, was.Cavities, e.Reg.Cavities))
+		}
+	case KindRun:
+		done := map[int]bool{}
+		for _, other := range before {
+			if other.Kind == KindWork && !other.Void {
+				done[other.Work.Plan] = true
+			}
+		}
+		for id, other := range before {
+			if other.Kind == KindPlan && !other.Void && other.Plan.Since != nil && other.At > e.At && !done[id] {
+				msgs = append(msgs, fmt.Sprintf("the plan %q was entered with %s shots since it was last done, as at %s. This run is from before that and is not added to it. If that figure left this run out, correct the plan too", other.Plan.Title, num(*other.Plan.Since), showStamp(other.At)))
+			}
+		}
+		sort.Strings(msgs)
+	}
+	return msgs
 }
 
 // looksWrong catches slips that are possible but unlikely: an extra digit, or

@@ -285,13 +285,17 @@
   function num(text) { return el("td", "num", text); }
   function toolCell(t) { return put(el("td"), el("strong", null, t.reg.code), el("span", "small", t.reg.name)); }
   function none(columns, words) { var c = el("td", null, words); c.colSpan = columns; return row([c]); }
-  function fill(id, rows, columns, words) { var b = byId(id).tBodies[0]; b.replaceChildren.apply(b, rows.length ? rows : [none(columns, words)]); }
+  function fill(id, rows, columns, words) {
+    var b = byId(id).tBodies[0], heads = byId(id).tHead.rows[0].cells;
+    rows.forEach(function (tr) { Array.prototype.forEach.call(tr.cells, function (c, i) { if (heads[i].textContent) c.setAttribute("data-label", heads[i].textContent + ": "); }); });
+    b.replaceChildren.apply(b, rows.length ? rows : [none(columns, words)]);
+  }
 
   function drawPlans() {
     var rows = [];
     inUse().forEach(function (t) {
       t.plans.forEach(function (p) {
-        var standing = p.left === null ? "No record, treat as due" : p.left < 0 ? "Overdue by " + count(-p.left, t) : p.left === 0 ? "Due now" : "Due in " + count(p.left, t);
+        var standing = p.left === null ? "No record, treat as due" : p.left < 0 ? "Overdue by " + count(-p.left, t) + " shots" : p.left === 0 ? "Due now" : "Due in " + count(p.left, t) + " shots";
         rows.push(row([toolCell(t), put(el("td", null, p.title), p.changed ? el("span", "small warned", p.changed) : null), num(count(p.interval, t)), num(count(p.since, t)),
           put(el("td"), chip(p.level, standing)), p.lastDone ? when(p.lastDone) : "Not recorded here", acts(current(t, p.id), t.reg.code + " " + p.title, "Stop")]));
       });

@@ -249,8 +249,12 @@ func (l Ledger) Add(in Input, now time.Time) (Ledger, Entry, error) {
 		if err := e.checkAgainst(view); err != nil {
 			return fail(err)
 		}
-		if msg := looksWrong(e, current, view); msg != "" && !in.Confirm {
-			return fail(NeedsConfirm{msg})
+		msgs := leavesWrong(e, current, view)
+		if msg := looksWrong(e, current, view); msg != "" {
+			msgs = append(msgs, msg)
+		}
+		if len(msgs) > 0 && !in.Confirm {
+			return fail(NeedsConfirm{strings.Join(msgs, ". Also, ")})
 		}
 	}
 	return next, e, nil

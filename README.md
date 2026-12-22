@@ -10,7 +10,7 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/), fre
 - **Runs**: logged as shots, as parts (divided by the cavities running, rounded up), or as the reading of a counter fitted to the tool. With a counter, shots are the difference between readings, so a run nobody wrote down is still counted at the next reading.
 - **Maintenance plans**: any number per tool, each every N shots, with a warning before. Recording the job starts its count from zero. A repair does not.
 - **What needs attention**: overdue and due maintenance, rated life used up or nearly so, and anything that cannot be judged because a figure is missing.
-- **Where is it**: the last place recorded, by whom and when, with a warning when the tool has run since or nobody has confirmed the place for 90 days.
+- **Where is it**: the last place recorded, by whom and when, with a warning when the tool has run since or nobody has confirmed the place for 90 days. A run on the machine a tool is kept at confirms the place.
 - **Cost per shot**: tool cost, upkeep and both together; the cost already spread and still to spread; and, for a retired tool, its whole cost over the shots it really made.
 - **History**: every entry for a tool, to print or download as CSV. The whole register also downloads as CSV.
 
@@ -42,7 +42,7 @@ These are this tool's own conventions, not anyone's rule:
 | Warning before a plan falls due | a tenth of the interval, unless you set it |
 | "Near the end of its rated life" | 90% used |
 | Place not confirmed | 90 days |
-| "Is this right?" on a run | more than 3 times the largest run so far; or, for a tool's first three runs, over a quarter of its rated life; or the same finishing minute as another run |
+| "Is this right?" on a run | more than 3 times the largest run so far; or, for a tool's first three runs, over a quarter of its rated life; or the same finishing minute as another run. Also asked: a run from before the time a plan's "shots since" figure was true, and a change of cavities on a tool with runs counted in parts, because neither figure is worked out again |
 
 ## Install and run
 
