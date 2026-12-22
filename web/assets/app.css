@@ -1,0 +1,70 @@
+/* The few components the shared kit does not carry, built from its tokens. */
+.top { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:end; justify-content:space-between; padding:22px 0 4px; }
+.top h1 { margin:0 0 14px; font-size:1.6rem; line-height:1.15; }
+.field.narrow { width:280px; max-width:100%; }
+.tabs { margin:8px 0 18px; }
+.panel { margin-bottom:22px; }
+.panel h3, .panel h2.next { margin:30px 0 12px; }
+.panel h3 { font-size:1rem; }
+.hint { font-size:.85rem; color:var(--ink-3); max-width:72ch; margin:0 0 14px; }
+.empty { color:var(--ink-2); }
+#data-file { overflow-wrap:anywhere; }
+@media (max-width:640px) { .row2 { grid-template-columns:1fr; gap:0; } }
+
+input[type=datetime-local] { width:100%; min-width:0; font:inherit; font-size:.95rem; padding:10px 12px; border-radius:9px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--ink); }
+input:disabled, select:disabled { background:var(--surface-2); color:var(--ink-3); }
+button:focus-visible, a:focus-visible, .tablewrap:focus-visible { outline:2px solid var(--tool-text); outline-offset:2px; }
+
+.flash { font-size:.92rem; border-radius:8px; padding:10px 14px; margin:0 0 16px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink); }
+.flash.bad { border-color:var(--bad); }
+.flash.ok { border-color:var(--ok); }
+.fixing { border:1px solid var(--warn); border-radius:8px; padding:12px 14px; margin:0 0 16px; }
+.fixing p { margin:0 0 10px; font-size:.9rem; }
+.fixing .field { margin-bottom:8px; }
+
+.counts { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 16px; }
+.counts div { flex:1 1 110px; border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:.82rem; color:var(--ink-2); }
+.counts b { display:block; font-size:1.5rem; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--ink); }
+
+.board { list-style:none; margin:0; padding:0; }
+.board > li { border-top:1px solid var(--line); padding:14px 0; }
+.board h3 { margin:0 0 6px; font-size:1rem; display:flex; gap:8px 10px; flex-wrap:wrap; align-items:center; }
+.board h3 .name { font-weight:500; color:var(--ink-2); }
+.board ul { margin:0 0 6px; padding-left:18px; font-size:.92rem; }
+.board .facts { margin:0; font-size:.85rem; color:var(--ink-2); }
+.warned { color:var(--warn); }
+.costs { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 18px; margin:8px 0; }
+.costs dt { font-size:.8rem; color:var(--ink-3); }
+.costs dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+
+.chip { display:inline-block; font-size:.75rem; font-weight:600; padding:2px 8px; border-radius:6px; border:1px solid currentColor; white-space:nowrap; }
+.chip.red { color:var(--bad); } .chip.amber { color:var(--warn); } .chip.green { color:var(--ok); } .chip.off { color:var(--ink-3); }
+
+:root[data-theme=light] { color-scheme:light; } /* or the date picker's icon vanishes when the theme is switched by hand */
+:root[data-theme=dark] { color-scheme:dark; }
+
+.tablewrap { overflow-x:auto; }
+table.wide { min-width:720px; }
+#place-table { min-width:0; }
+#place-table .acts { white-space:normal; }
+table.wide td { vertical-align:top; }
+.wide .num + td, .wide .num + th { padding-left:16px; }
+.small { display:block; font-size:.8rem; color:var(--ink-3); }
+.small.warned { color:var(--warn); }
+.old .what { text-decoration:line-through; color:var(--ink-3); }
+.acts { white-space:nowrap; text-align:right !important; }
+.tbtn { font:inherit; font-size:.8rem; cursor:pointer; padding:5px 10px; border-radius:7px; margin:0 0 4px 4px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink-2); }
+.tbtn:hover { color:var(--ink); border-color:var(--ink-3); }
+a.btn { display:inline-block; }
+
+dialog { border:1px solid var(--line-2); border-radius:var(--radius); background:var(--surface); color:var(--ink); padding:20px; max-width:min(460px,calc(100vw - 32px)); }
+dialog::backdrop { background:rgba(0,0,0,.45); }
+dialog h2 { margin:0 0 8px; font-size:1.05rem; }
+
+@media print {
+  .tabs, .flash, .top .field, .field.narrow, .acts, .panel .note, dialog { display:none !important; }
+  #history-table th:last-child { display:none; }
+  .tablewrap { overflow:visible; }
+  table.wide { min-width:0; font-size:.72rem; }
+}

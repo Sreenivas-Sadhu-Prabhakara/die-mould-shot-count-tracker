@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Die &amp; Mould Shot-Count Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shot Counts <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="top">
+    <h1>Die and mould shot counts</h1>
+    <div class="field narrow">
+      <label for="by">Your name <span class="hint">saved with every entry</span></label>
+      <input type="text" id="by" maxlength="60" autocomplete="name">
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">What needs attention</button>
+    <button type="button" data-tab="run" aria-pressed="false">Log a run</button>
+    <button type="button" data-tab="work" aria-pressed="false">Maintenance</button>
+    <button type="button" data-tab="place" aria-pressed="false">Where is it</button>
+    <button type="button" data-tab="cost" aria-pressed="false">Cost per shot</button>
+    <button type="button" data-tab="tools" aria-pressed="false">Dies and moulds</button>
+    <button type="button" data-tab="history" aria-pressed="false">History</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card panel" id="panel-board">
+    <h2>What needs attention, worst first</h2>
+    <div class="counts" id="board-counts"></div>
+    <ul class="board" id="board-list"></ul>
+    <p class="empty" id="board-empty" hidden>No dies or moulds registered, so there is nothing to check yet. Add the first one under <strong>Dies and moulds</strong>.</p>
+    <p class="note">This page knows only the runs that were logged. A tool whose runs were not written down will look better than it is, so check the date of its last run.</p>
+  </section>
+
+  <section class="card panel" id="panel-run" hidden>
+    <h2>Log a run</h2>
+    <form id="run-form" data-kind="run" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="run-tool">Die or mould</label><select id="run-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="run-at">Run finished at</label><input type="datetime-local" id="run-at" name="at" required></div>
+      </div>
+      <p class="hint" id="run-standing"></p>
+      <div id="run-by-count">
+        <div class="row2">
+          <div class="field"><label for="run-basis">Counted in</label>
+            <select id="run-basis" name="basis" required>
+              <option value="">Choose…</option>
+              <option value="shots">Shots or strokes</option>
+              <option value="parts">Parts</option>
+            </select></div>
+          <div class="field"><label for="run-quantity" id="run-quantity-label">How many</label><input type="text" inputmode="numeric" id="run-quantity" name="quantity" required></div>
+        </div>
+        <p class="hint" id="run-parts-hint" hidden>Count every part made: good parts, rejects and start-up scrap. Good parts alone would leave out shots the tool really took.</p>
+      </div>
+      <div id="run-by-counter" hidden></div>
+      <div class="row2">
+        <div class="field"><label for="run-machine">Machine</label><input type="text" id="run-machine" name="machine" maxlength="80" required></div>
+        <div class="field"><label for="run-cavities">Cavities running <span class="hint">blank = all of them</span></label><input type="text" inputmode="numeric" id="run-cavities" name="cavities"></div>
+      </div>
+      <p class="hint" id="run-sum" aria-live="polite"></p>
+      <div class="row2">
+        <div class="field"><label for="run-location">Put back at <span class="hint">blank if you do not know</span></label><input type="text" id="run-location" name="location" maxlength="80"></div>
+        <div class="field"><label for="run-note">Note <span class="hint">job, operator, trial</span></label><input type="text" id="run-note" name="note" maxlength="300"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save run</button></div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-work" hidden>
+    <h2>Record maintenance or a repair</h2>
+    <form id="work-form" data-kind="work" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="work-tool">Die or mould</label><select id="work-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="work-plan">Which job</label><select id="work-plan" name="plan" required></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="work-at">Finished at</label><input type="datetime-local" id="work-at" name="at" required></div>
+        <div class="field"><label for="work-cost">Cost, parts and labour <span class="hint">blank = not known</span></label><input type="text" inputmode="decimal" id="work-cost" name="cost"></div>
+      </div>
+      <div id="work-by-counter" hidden></div>
+      <div class="field"><label for="work-what">What was done</label><input type="text" id="work-what" name="what" maxlength="300" required></div>
+      <p class="hint">A planned job starts its shot count again from zero. A repair does not.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save job</button></div>
+    </form>
+
+    <h2 class="next">Maintenance plans</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Maintenance plans">
+      <table class="breakdown wide" id="plan-table">
+        <thead><tr><th>Tool</th><th>Job</th><th class="num">Every</th><th class="num">Shots since</th><th>Standing</th><th>Last done</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3>Add a plan</h3>
+    <form id="plan-form" data-kind="plan" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="plan-tool">Die or mould</label><select id="plan-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="plan-title">What is done <span class="hint">e.g. clean vents, regrind punch</span></label><input type="text" id="plan-title" name="title" maxlength="120" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="plan-interval">Every how many shots <span class="hint">from the toolmaker or your own records</span></label><input type="text" inputmode="numeric" id="plan-interval" name="interval" required></div>
+        <div class="field"><label for="plan-lead">Warn this many shots before <span class="hint">blank = a tenth</span></label><input type="text" inputmode="numeric" id="plan-lead" name="lead"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="plan-since">Shots since it was last done <span class="hint">blank = no record</span></label><input type="text" inputmode="numeric" id="plan-since" name="since"></div>
+        <div class="field"><label for="plan-at">Plan starts, and that figure is true, at</label><input type="datetime-local" id="plan-at" name="at" required></div>
+      </div>
+      <p class="hint">With no record, every shot the tool has made is counted as being since the last time.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save plan</button></div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-place" hidden>
+    <h2>Where each tool is</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Where each tool is">
+      <table class="breakdown wide" id="place-table">
+        <thead><tr><th>Tool</th><th>Place</th><th>Recorded</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3>Record a move, or confirm you saw it</h3>
+    <form id="move-form" data-kind="move" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="move-tool">Die or mould</label><select id="move-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="move-at">Seen there at</label><input type="datetime-local" id="move-at" name="at" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="move-location">Place <span class="hint">rack, machine, toolroom, job worker</span></label><input type="text" id="move-location" name="location" maxlength="80" required></div>
+        <div class="field"><label for="move-note">Note</label><input type="text" id="move-note" name="note" maxlength="300"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save place</button></div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-cost" hidden>
+    <h2>Cost per shot</h2>
+    <ul class="board" id="cost-list"></ul>
+    <p class="empty" id="cost-empty" hidden>No dies or moulds registered.</p>
+    <p class="note">Tool cost per shot is the cost still to be spread, divided by the shots left in the rated life. Upkeep per shot is every cost recorded here divided by every shot recorded here, so one large repair moves it a lot at first. These are costing figures for quoting. They are not the depreciation in your books or tax return. Rates show four decimals; totals are worked from the exact figure.</p>
+  </section>
+
+  <section class="card panel" id="panel-tools" hidden>
+    <h2>Dies and moulds</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Register of dies and moulds">
+      <table class="breakdown wide" id="tool-table">
+        <thead><tr><th>Tool</th><th class="num">Shots in total</th><th class="num">Rated life</th><th class="num">Life left</th><th>Last run</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow"><a class="btn ghost" href="api/tools.csv" download>Download register (CSV)</a></div>
+
+    <h3>Register a die or mould</h3>
+    <form id="tool-form" data-kind="tool" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="tool-code">Tool number <span class="hint">as stamped on it</span></label><input type="text" id="tool-code" name="code" maxlength="40" required></div>
+        <div class="field"><label for="tool-name">Name or part made</label><input type="text" id="tool-name" name="name" maxlength="120" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-type">Type</label><select id="tool-type" name="type" required></select></div>
+        <div class="field"><label for="tool-owner">Owner <span class="hint">blank if it is yours</span></label><input type="text" id="tool-owner" name="owner" maxlength="120"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-cavities">Cavities <span class="hint">parts made by one shot or stroke</span></label><input type="text" inputmode="numeric" id="tool-cavities" name="cavities" required></div>
+        <div class="field"><label for="tool-life">Rated life in shots <span class="hint">blank = not known</span></label><input type="text" inputmode="numeric" id="tool-life" name="life"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-basis">How sure are you of the count so far</label>
+          <select id="tool-basis" name="basis" required>
+            <option value="">Choose…</option>
+            <option value="counted">Counted, or a new tool</option>
+            <option value="estimated">An estimate</option>
+            <option value="unknown">Not known</option>
+          </select></div>
+        <div class="field"><label for="tool-opening">Shots already on it <span class="hint">0 for a new tool</span></label><input type="text" inputmode="numeric" id="tool-opening" name="opening" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-at">That count was true at</label><input type="datetime-local" id="tool-at" name="at" required></div>
+        <div class="field"><label for="tool-counterStart">Counter reading then <span class="hint">only if a counter is fitted to the tool itself</span></label><input type="text" inputmode="numeric" id="tool-counterStart" name="counterStart"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-currency">Currency</label>
+          <select id="tool-currency" name="currency" required>
+            <option value="">Choose…</option>
+            <option value="INR">Indian rupee (₹)</option>
+            <option value="PHP">Philippine peso (₱)</option>
+          </select></div>
+        <div class="field"><label for="tool-cost">Tool cost <span class="hint">less any scrap value you expect; blank = not known</span></label><input type="text" inputmode="decimal" id="tool-cost" name="cost"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tool-costFrom">Shots on it when that was paid <span class="hint">blank or 0 if bought new</span></label><input type="text" inputmode="numeric" id="tool-costFrom" name="costFrom"></div>
+        <div class="field"><label for="tool-location">Where is it now</label><input type="text" id="tool-location" name="location" maxlength="80" required></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save die or mould</button></div>
+    </form>
+
+    <h3>Change the rated life, or add a refurbishment</h3>
+    <form id="revise-form" data-kind="revise" autocomplete="off">
+      <p class="hint">For a real change from a date on. Shots already made keep the cost they carried. To fix a typing mistake, use Correct in the list above.</p>
+      <div class="row2">
+        <div class="field"><label for="revise-tool">Die or mould</label><select id="revise-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="revise-at">From</label><input type="datetime-local" id="revise-at" name="at" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="revise-life">New rated life <span class="hint">total shots from new, not the shots added</span></label><input type="text" inputmode="numeric" id="revise-life" name="life" required></div>
+        <div class="field"><label for="revise-addCost">Refurbishment cost to spread <span class="hint">do not also enter it as a repair</span></label><input type="text" inputmode="decimal" id="revise-addCost" name="addCost"></div>
+      </div>
+      <div class="field"><label for="revise-why">Why</label><input type="text" id="revise-why" name="why" maxlength="300" required></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save change</button></div>
+    </form>
+
+    <h3>Retire a die or mould</h3>
+    <form id="retire-form" data-kind="retire" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="retire-tool">Die or mould</label><select id="retire-tool" data-tool="active" required></select></div>
+        <div class="field"><label for="retire-outcome">What happened to it</label>
+          <select id="retire-outcome" name="outcome" required>
+            <option value="">Choose…</option>
+            <option value="scrapped">Scrapped</option>
+            <option value="returned to owner">Returned to its owner</option>
+            <option value="sold">Sold</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="retire-at">When</label><input type="datetime-local" id="retire-at" name="at" required></div>
+        <div class="field"><label for="retire-note">Note</label><input type="text" id="retire-note" name="note" maxlength="300"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Retire it</button></div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-history" hidden>
+    <h2>History of one tool</h2>
+    <div class="field narrow"><label for="history-tool">Die or mould</label><select id="history-tool" data-tool="all"></select></div>
+    <p class="histhead" id="history-head"></p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="History">
+      <table class="breakdown wide" id="history-table">
+        <thead><tr><th>#</th><th>Happened</th><th>What</th><th class="num">Shots</th><th class="num">Count after</th><th class="num">Cost</th><th>Recorded</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="history-print">Print</button>
+      <a class="btn ghost" id="history-csv" download hidden>Download (CSV)</a>
+    </div>
+    <p class="note">Nothing is overwritten. A corrected entry stays here beside the one that replaced it.</p>
+  </section>
+
+  <p class="hint">Everything is kept in one file on this computer: <span id="data-file"></span>. Copy that file to back it up.</p>
+</main>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <form method="dialog" id="ask-form">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <div class="field" id="ask-field"><label for="ask-reason">Reason</label><input type="text" id="ask-reason" maxlength="300"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="submit" value="yes" id="ask-yes"></button>
+      <button class="btn ghost" type="submit" value="no" formnovalidate id="ask-no">Go back</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

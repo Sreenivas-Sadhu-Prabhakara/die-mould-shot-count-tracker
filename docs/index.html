@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Die &amp; Mould Shot-Count Tracker · Open MSME</title>
+<meta name="description" content="Keep the shot count of every die and mould: log runs, see maintenance due at shot thresholds, find where each tool is, and work out its cost per shot. One free program that runs on your own computer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shot Counts <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India and the Philippines</p>
+    <h1>Know how many shots each die and mould has left</h1>
+    <p class="lede">For injection-moulding, die-casting and press shops. Log each run, and see which tool is due for maintenance, how much of its life is used, where it was last put, and what it costs per shot.</p>
+    <div class="who">
+      <span class="pill">Moulds, die-casting dies, press tools</span>
+      <span class="pill">One program, runs on your own computer</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Registers each die or mould</strong> with its cavities, rated life, cost, owner, and the shots already on it.</li>
+      <li><strong>Counts shots per run</strong> from a shot count, a parts count, or the reading of a counter fitted to the tool.</li>
+      <li><strong>Warns at shot thresholds.</strong> Set any number of maintenance jobs per tool, each every so many shots. The tool shows when one is coming, due or overdue.</li>
+      <li><strong>Records where each tool is</strong>, who said so and when, and warns when the tool has run since.</li>
+      <li><strong>Works out cost per shot</strong>: the tool's own cost over its rated life, and the maintenance and repairs recorded.</li>
+      <li><strong>Keeps the history</strong> of each tool, to print or download as CSV. Corrections sit beside the entry they replace.</li>
+    </ul>
+
+    <h2>Worked example</h2>
+    <p>This example is made up. Do not copy its life, interval or cost.</p>
+    <p>Mould M-014 has 8 cavities, a rated life of 10,00,000 shots and cost ₹12,00,000 new. It had made 2,40,000 shots when it was registered, 30,000 of them since its vents were last cleaned. Cleaning is due every 50,000 shots.</p>
+    <pre tabindex="0">Run 1, counted in parts   1,20,004 parts ÷ 8, rounded up  =    15,001 shots
+Run 2, counted in shots                                   =     9,000 shots
+Total                     2,40,000 + 15,001 + 9,000       =  2,64,001 shots
+Since cleaning            30,000 + 15,001 + 9,000         =    54,001 shots
+Cleaning                  54,001 − 50,000                 =     4,001 overdue
+
+Tool cost per shot        ₹12,00,000 ÷ 10,00,000          =  ₹1.2000
+Tool cost per part        ₹1.20 ÷ 8 cavities              =  ₹0.1500
+Spread so far             2,64,001 × ₹1.20                =  ₹3,16,801.20
+Still to spread           ₹12,00,000 − ₹3,16,801.20       =  ₹8,83,198.80</pre>
+    <p>New inserts then cost ₹1,50,000 and take the rated life to 12,00,000 shots. Shots already made keep the cost they carried. The rest is spread afresh:</p>
+    <pre tabindex="0">To spread                 ₹8,83,198.80 + ₹1,50,000        =  ₹10,33,198.80
+Shots left                12,00,000 − 2,64,001            =     9,35,999
+Tool cost per shot        ₹10,33,198.80 ÷ 9,35,999        =  ₹1.1038</pre>
+
+    <h2>How it avoids a wrong answer</h2>
+    <ul>
+      <li><strong>Parts are not shots.</strong> You say which you counted. Parts are divided by the cavities that were running, so a blocked cavity is allowed for.</li>
+      <li><strong>A count nobody knows is never green.</strong> If earlier shots were not counted, life left and tool cost per shot are shown as not known.</li>
+      <li><strong>Maintenance with no record is not treated as done.</strong> Every shot the tool has made counts towards it.</li>
+      <li><strong>Runs entered late still count in the right place</strong>, before or after the maintenance they happened before or after.</li>
+      <li><strong>A likely slip is questioned</strong>: a run three times larger than any before it, or two runs of one tool finishing at the same minute.</li>
+      <li><strong>Raising an interval does not hide a late job.</strong> The change stays on view, and past jobs are judged by the interval in force when they were recorded.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <p>You need Go 1.25 or later. There is nothing else to install.</p>
+    <pre tabindex="0">git clone https://github.com/Sreenivas-Sadhu-Prabhakara/die-mould-shot-count-tracker
+cd die-mould-shot-count-tracker
+go build -o die-mould-shot-count-tracker .
+./die-mould-shot-count-tracker</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. Use <code>-addr</code> for another port and <code>-data</code> for another data file.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It knows only what is typed in. It does not read a press or a counter by itself, and a run nobody logs is missing from the count unless the tool has its own counter.</li>
+      <li>It gives no rated life or maintenance interval. Take those from the toolmaker or your own records.</li>
+      <li>It warns by shots only. A mould that stands idle and rusts will not be flagged.</li>
+      <li>Cost per shot is a costing figure. It is not the depreciation in your books or tax return.</li>
+      <li>It is for one computer. Two people cannot share a register over a network with separate copies.</li>
+    </ul>
+    <p>No law sets how a small shop counts shots, so the tool applies none. If a customer in India lends you its mould free of cost, <a href="https://gstcouncil.gov.in/sites/default/files/2024-06/circular_no.47.pdf">CBIC Circular 47/21/2018-GST</a> of 8 June 2018 says when the mould's amortised cost must be added to the value of your parts. It depends on your contract, so ask your accountant.</p>
+
+    <h2>Your data</h2>
+    <p>Everything is in one file on your computer, named by <code>-data</code>. The program sends nothing anywhere. Back up by copying that file.</p>
+
+    <h2>Related tools</h2>
+    <p><a href="https://sreenivas-sadhu-prabhakara.github.io/shop-machine-preventive-maintenance/">Machine maintenance scheduler</a> for the presses themselves, <a href="https://sreenivas-sadhu-prabhakara.github.io/machine-hour-rate-shop-overhead-costing/">machine hour-rate calculator</a> for the rest of the part cost, and <a href="https://sreenivas-sadhu-prabhakara.github.io/jobwork-itc04-reconciler/">job-work ITC-04 reconciler</a>.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a> · <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/die-mould-shot-count-tracker">Source</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
